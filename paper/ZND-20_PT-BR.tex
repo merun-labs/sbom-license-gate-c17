@@ -1,0 +1,128 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[ptbr]{merun_paper}
+
+\papercode{ZND-20}
+\paperversion{v1.0}
+\paperdate{29 de dezembro de 2026}
+\paperdoi{Artefato v1.0 $\cdot$ ORCID: 0009-0009-8291-4263}
+\papersubtitle{Reticulado Distributivo de Risco, Preced\^encia SPDX Parentizada Exata, Provas \texttt{Z3} e Lat\^encia ABBA}
+
+\begin{document}
+\emergencystretch=2.5em
+\setlength{\intextsep}{4pt}\setlength{\textfloatsep}{5pt}\setlength{\parskip}{3pt}
+
+\makepapertitle
+  {Invent\'ario Automatizado de Licen\c{c}as e Port\~ao Determin\'istico \texttt{SBOM}/\texttt{SPDX} sob o \texttt{EU CRA} em ISO C17 e \texttt{Z3}}
+  {SBOM, SPDX, EU Cyber Resilience Act, Port\~ao Copyleft, Reticulado Distributivo, Z3 SMT, ISO C17}
+  {Compliance with the European Cyber Resilience Act (\texttt{EU CRA}) requires auditable Software Bills of Materials (\texttt{SBOM}) that reliably prevent accidental copyleft or unknown-license contamination. Existing scanners often depend on heavyweight runtimes or heuristic substring matching vulnerable to prefix spoofing (\texttt{MIT-like}) and operator-precedence bugs. We formalize \texttt{SPDX} expression auditing as a four-element bounded distributive lattice ($\text{PERMISSIVE} < \text{WEAK} < \text{STRONG} < \text{UNKNOWN}$) where $\texttt{AND}=\max$ and $\texttt{OR}=\min$ under strict ISO/IEC~5962 Annex~D precedence (parentheses $>$ \texttt{AND} $>$ \texttt{OR}), implemented in a zero-malloc, Zero-FP ISO C17 translation unit. Six \texttt{Z3 5.5.0} proofs (\texttt{2 SAT + 4 UNSAT}) expose precedence/prefix defects and discharge lattice distributivity, copyleft non-masking, \texttt{OR}-soundness, and monotonic aggregation. Six-class \texttt{ISA Gate v1.2} certifies \textbf{\texttt{0 FP/FMA/DIV/CHK/EVEX}} on \texttt{MSVC 19.50} and \texttt{GCC 13.3.0} with bit-exact \texttt{FNV-64} parity (\texttt{0xd42cf9805112df4f}). Over $4{,}000$ dependencies ($r=15$, Core~2), our TU runs at $65.5\,\text{ns/dep}$ on MSVC (\textbf{$2.45\times$}, $\text{rIQR}=1.23\%$) and $75.3\,\text{ns/dep}$ on GCC (\textbf{$1.29\times$}, $\text{rIQR}=2.23\%$).}
+  {A conformidade com o \emph{EU Cyber Resilience Act} (\texttt{EU CRA}) exige invent\'arios reproduz\'iveis de componentes (\texttt{SBOM}) capazes de impedir contamina\c{c}\~ao acidental por \emph{copyleft} ou licen\c{c}as desconhecidas. Verificadores convencionais frequentemente dependem de \emph{runtimes} pesados ou buscas por subcadeia vulner\'aveis a prefixos falsos (\texttt{MIT-like}) e erros de preced\^encia. Formalizamos a auditoria de express\~oes \texttt{SPDX} como um reticulado distributivo limitado de quatro n\'iveis ($\text{PERMISSIVE} < \text{WEAK} < \text{STRONG} < \text{UNKNOWN}$) com $\texttt{AND}=\max$ e $\texttt{OR}=\min$ sob preced\^encia estrita do Anexo~D da ISO/IEC~5962 (par\^enteses $>$ \texttt{AND} $>$ \texttt{OR}), em unidade ISO C17 sem \texttt{malloc} e Zero-FP. Seis provas \texttt{Z3 5.5.0} (\texttt{2 SAT + 4 UNSAT}) exibem defeitos de preced\^encia/prefixo e provam distributividade, n\~ao mascaramento de \emph{copyleft}, solidez do \texttt{OR} e monotonicidade. O \texttt{ISA Gate v1.2} certifica \textbf{\texttt{0 FP/FMA/DIV/CHK/EVEX}} em \texttt{MSVC 19.50} e \texttt{GCC 13.3.0} com paridade \texttt{FNV-64} (\texttt{0xd42cf9805112df4f}). Sobre $4.000$ depend\^encias ($r=15$, N\'ucleo~2), o port\~ao roda em $65{,}5\,\text{ns/dep.}$ no MSVC (\textbf{$2{,}45\times$}, $\text{rIQR}=1{,}23\%$) e $75{,}3\,\text{ns/dep.}$ no GCC (\textbf{$1{,}29\times$}, $\text{rIQR}=2{,}23\%$).}
+  {Licenciado sob CC BY 4.0. Artefato complementar MIT em C17 + Z3 e edi\c{c}\~ao EN no mesmo reposit\'orio: \url{https://github.com/merun-labs/sbom-license-gate-c17}.}
+
+\section{Introdu\c{c}\~ao e Formula\c{c}\~ao do Problema}
+O \emph{EU Cyber Resilience Act} (Regulamento (UE) 2024/2847~\cite{eucra2024}) exige \texttt{SBOM} leg\'ivel por m\'aquina cobrindo componentes de terceiros, enquanto equipes comerciais precisam garantir que produtos permissivos jamais sejam contaminados silenciosamente por \emph{copyleft} forte (\texttt{GPL}/\texttt{AGPL}) ou c\'odigo sem licen\c{c}a classificada. Scripts de CI ad-hoc frequentemente buscam subcadeias como \texttt{MIT} ou avaliam \texttt{AND}/\texttt{OR} da esquerda para a direita, violando a norma ISO/IEC~5962 (\texttt{SPDX})~\cite{spdx2021}. Projetamos um port\~ao ISO C17 Zero-FP fundamentado em reticulado formalmente verificado.
+
+\section{Projeto Determin\'istico ISO C17 Zero-FP e Provas \texttt{Z3 5.5.0}}
+\label{sec:design}
+A TU isolada (\texttt{src/sbom\_gate\_tu.c}) mapeia identificadores \texttt{SPDX} ordenados por busca bin\'aria exata ($19$ identificadores can\^onicos; qualquer token desconhecido, byte de controle, par\^entese desbalanceado ou operador malformado falha fechado em \texttt{LIC\_UNKNOWN\_REJECT = 3}). Express\~oes compostas (incluindo par\^enteses aninhados at\'e profundidade $16$ em quadro est\'atico de $64\,\text{B}$ na pilha~\cite{morbeck2026znd10}, sem recurs\~ao nem \texttt{malloc}) s\~ao avaliadas em passagem linear \'unica realizando $\texttt{AND}=\max$ (obriga\c{c}\~ao cumulativa) e $\texttt{OR}=\min$ (escolha disjuntiva), respeitando par\^enteses $>$ \texttt{AND} $>$ \texttt{OR} conforme o Anexo~D do \texttt{SPDX}.
+
+\par\smallskip\noindent
+\begin{minipage}{\linewidth}
+\centering
+\refstepcounter{table}\label{tab:z3}
+{\footnotesize\textbf{Tabela~\thetable:} Su\'ite de verifica\c{c}\~ao formal \texttt{Z3 5.5.0} (\texttt{verify\_sbom\_z3.py}): \texttt{2 SAT + 4 UNSAT} em $36{,}8\,\text{ms}$~\cite{demoura2008z3}.\par}
+\vspace{2pt}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{6.3cm}@{}}
+\toprule
+\# & Teorema / Defeito & Estado & Testemunha Concreta ou Invariante Provado \\
+\midrule
+P1 & Erro de preced\^encia esq.-dir. & \texttt{SAT} & $a{=}0,b{=}2,c{=}1 \Rightarrow \text{SPDX}{=}0$ vs.\ $\text{LTR}{=}1$ \\
+P2 & Prefixo falso por subcadeia & \texttt{SAT} & \texttt{MIT-*} engana \texttt{strncmp(MIT,3)}; exige casam.\ exato \\
+P3 & Reticulado distributivo & \texttt{UNSAT} & $\max$/$\min$ em $\{0..3\}$: comut., assoc., distributividade \\
+P4 & N\~ao mascarar copyleft/unk. & \texttt{UNSAT} & $\texttt{AND}(x,\text{STRONG}\mid\text{UNK}) \ge 2$ sempre \\
+P5 & Solidez do operador \texttt{OR} & \texttt{UNSAT} & $\texttt{OR}(x,y)=0 \Rightarrow x=0 \lor y=0$ (0 falso positivo) \\
+P6 & Monotonicidade do invent\'ario & \texttt{UNSAT} & Adicionar depend\^encia nunca reduz o risco agregado \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\par\smallskip
+
+\noindent\textbf{\texttt{ISA Gate v1.2} Est\'atico de Seis Classes e Paridade Bit a Bit Inter-SO.} A compila\c{c}\~ao da unidade de tradu\c{c}\~ao isolada (\path{src/sbom_gate_tu.c}) sob \texttt{MSVC 19.50} (\texttt{/O2 /std:c17 /W4 /WX /fp:precise}) e \texttt{GCC 13.3.0} (\texttt{-O2 -std=c17 -Wall -Wextra -Werror -ffp-contract=off}) concluiu com zero avisos e passou na auditoria est\'atica de seis classes~\cite{morbeck2026znd06} (\texttt{dumpbin /disasm} e \texttt{objdump -d -M intel}): \textbf{\texttt{0 FP / 0 FMA / 0 DIV / 0 CHK / 0 EVEX}} em ambos os compiladores ($n_{\mathrm{ABI}}=0/1$ movimenta\c{c}\~oes inteiras de 128 bits; pegada total \texttt{.text} nas 7 fun\c{c}\~oes C (3 s\'imbolos ELF ap\'os \emph{inlining} no GCC): $1.563\,\text{B}$ MSVC, $1.931\,\text{B}$ GCC; $0$ aloca\c{c}\~oes de \emph{heap} na TU). Entre Windows~11 e Linux~WSL2 no mesmo sil\'icio AMD Zen~2, todos os autotestes adversariais/\emph{fuzz} \texttt{L2} passaram e o resumo determin\'istico coincidiu bit a bit (\texttt{FNV-64} \path{0xd42cf9805112df4f}).
+
+
+\section{Avalia\c{c}\~ao ABBA Inter-SO e An\'alise Microarquitetural}
+\label{sec:eval}
+Sobre um \texttt{SBOM} sint\'etico de $4.000$ depend\^encias ($116.653\,\text{B}$, contagens exatas $3.001$ permissivas, $666$ \emph{copyleft} fraco, $333$ \emph{copyleft} forte, $0$ desconhecidas; risco agregado $= 2$, \texttt{22/22} casos adversariais SPDX, \texttt{4/4} travas \emph{fail-closed} de invent\'ario incluindo rejei\c{c}\~ao de \texttt{len=0} vazio/sem \texttt{LF}/byte de controle e \texttt{10.000/10.000} entradas de \emph{fuzzing} \texttt{L2} aprovadas), comparamos nosso port\~ao sem \texttt{malloc} com busca bin\'aria contra uma refer\^encia com \texttt{malloc}/\texttt{strtok} e busca linear ($40$ passagens por meio-bloco ABBA, $r=15$, N\'ucleo~2). A TU audita todo o invent\'ario de $4.000$ componentes em $\approx 0{,}26$--$0{,}30\,\text{ms}$ ($65{,}5\,\text{ns/dep.}$ MSVC, \textbf{$2{,}45\times$}; $75{,}3\,\text{ns/dep.}$ GCC, \textbf{$1{,}29\times$}), sustentando $\approx 13{,}3\,\text{M componentes/s}$ em um n\'ucleo.
+
+\par\smallskip\noindent
+\begin{minipage}{\linewidth}
+\centering
+\refstepcounter{table}\label{tab:abba}
+{\footnotesize\textbf{Tabela~\thetable:} Avalia\c{c}\~ao pareada ABBA inter-SO ($r{=}15$, N\'ucleo~2, AMD Ryzen 9 3950X Zen~2; Wilcoxon exato $2^{15}$ $p{=}6{,}10\times 10^{-5}$, $|\delta|{=}1{,}00$).\par}
+\vspace{2pt}
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Compilador / SO & Base \texttt{p50} & Cand \texttt{p50} & Cand \texttt{max} & Raz\~ao Med. & IC 95\% Boot. & rIQR & \texttt{.text} (B) \\
+\midrule
+\texttt{MSVC 19.50} (Win 11) & $160{,}21$ & $65{,}51$ & $87{,}39$ & \textbf{$2{,}45\times$} & $[2{,}43;\,2{,}46]$ & $1{,}23\%$ & $1.563$ \\
+\texttt{GCC 13.3.0} (WSL2) & $96{,}73$ & $75{,}28$ & $76{,}05$ & \textbf{$1{,}29\times$} & $[1{,}28;\,1{,}30]$ & $2{,}23\%$ & $1.931$ \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\par\smallskip
+
+\par\smallskip\noindent
+\begin{minipage}{\linewidth}
+\centering
+\resizebox{0.96\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \node[font=\footnotesize\bfseries,anchor=west] at (0,35.0) {Lat\^encia Mediana ABBA Inter-SO (ns/dep., menor \'e melhor; AMD Zen~2, $r=15$)};
+  \draw[gray!60,thin] (0,6) -- (110,6);
+  \draw[gray!60,thin] (0,6) -- (0,30);
+  \fill[gray!65!black] (12,6) rectangle (28,27.5);
+  \node[font=\scriptsize,anchor=south] at (20,27.9) {160,2};
+  \fill[blue!65!black] (31,6) rectangle (47,14.79);
+  \node[font=\scriptsize,anchor=south] at (39,15.19) {65,51};
+  \node[font=\scriptsize,anchor=north] at (29.5,5.2) {MSVC 19.50 (Win 11)};
+
+  \fill[gray!65!black] (64,6) rectangle (80,18.98);
+  \node[font=\scriptsize,anchor=south] at (72,19.38) {96,73};
+  \fill[teal!70!black] (82,6) rectangle (98,16.1);
+  \node[font=\scriptsize,anchor=south] at (90,16.5) {75,28};
+  \node[font=\scriptsize,anchor=north] at (81.0,5.2) {GCC 13.3.0 (WSL2)};
+
+  \fill[gray!65!black] (113,25) rectangle (117,28); \node[font=\scriptsize,anchor=west] at (118,26.5) {Refer\^encia};
+  \fill[blue!65!black] (113,19) rectangle (117,22); \node[font=\scriptsize,anchor=west] at (118,20.5) {Zero-FP C17 (MSVC)};
+  \fill[teal!70!black] (113,13) rectangle (117,16); \node[font=\scriptsize,anchor=west] at (118,14.5) {Zero-FP C17 (GCC)};
+\end{tikzpicture}}
+\vspace{1pt}
+\refstepcounter{figure}\label{fig:abba}
+{\footnotesize\textbf{Figura~\thefigure:} Lat\^encia mediana pareada (ns/dep.) comparando a refer\^encia frente \`a TU ISO C17 Zero-FP isolada nos dois compiladores.\par}
+\end{minipage}
+\par\smallskip
+
+\section{Trabalhos Relacionados, Amea\c{c}as \`a Validade e Artefato}
+\noindent\textbf{Trabalhos Relacionados.} SPDX (ISO/IEC~5962~\cite{spdx2021}) e CycloneDX padronizam a serializa\c{c}\~ao de \texttt{SBOM}, enquanto modelos alg\'ebricos de compatibilidade de licen\c{c}as foram estudados por Germ\'an et~al.~\cite{german2010understanding}. Diferente de scanners em Node/Python/Java que introduzem centenas de depend\^encias pr\'oprias, nosso port\~ao C17 Zero-FP ($<1{,}9\,\text{KiB}$) n\~ao possui depend\^encias e traz provas SMT de n\~ao mascaramento.
+
+\noindent\textbf{Amea\c{c}as \`a Validade.}
+\textbf{Construto:} As medidas avaliam lat\^encia determin\'istica em mem\'oria, caudas de pior bloco (\texttt{max}), paridade bit a bit e invariantes SMT, n\~ao E/S de disco ou rede.
+\textbf{Interna:} Ru\'ido DPC/DVFS do Windows e sobrecarga do rel\'ogio virtualizado no WSL2 s\~ao controlados por intercala\c{c}\~ao palindr\^omica ABBA ($r=15$), afinidade ao N\'ucleo~2, janelas de lote dimensionadas e barreiras anti-DCE~\cite{hoefler2015scientific,morbeck2026znd01,morbeck2026znd03}.
+\textbf{Externa:} Ambos os compiladores executaram sobre AMD Zen~2 x86-64; lat\^encias escalares em ARM64/RISC-V podem variar mantendo-se id\^entica a paridade inteira pela sem\^antica ISO C17.
+\textbf{Conclus\~ao:} ICs Bootstrap n\~ao param\'etricos ($B=4.000$), valores-$p$ exatos ($2^{15}$) de Wilcoxon sobre $\ln(B_i/C_i)$ e $\delta$ de Cliff dispensam hip\'oteses gaussianas; todas as dispers\~oes entre compiladores e sistemas operacionais s\~ao relatadas integralmente.
+
+{\raggedright\noindent\textbf{Ap\^endice de Artefato (AEC).} Reposit\'orio MIT: \url{https://github.com/merun-labs/sbom-license-gate-c17}. Cont\'em \path{src/sbom_gate_tu.c}, \path{src/bench_sbom.c}, \path{verify_sbom_z3.py}, \path{Makefile}, \path{build_msvc.bat} e logs est\'aticos/estat\'isticos em \path{results/}. A reprodu\c{c}\~ao em comando \'unico (\texttt{make test} no Linux, \path{build_msvc.bat} no Windows; requer \texttt{z3-solver}) conclui em $< 30\,\text{s}$, verificando os seis teoremas \texttt{Z3} (Tabela~\ref{tab:z3}), os autotestes adversariais/\emph{fuzz} \texttt{L2}, os $15$ pares ABBA da Tabela~2 e da Figura~\ref{fig:abba}, e a paridade \texttt{FNV-64} (\path{0xd42cf9805112df4f}).\par}
+
+\begin{thebibliography}{9}
+\footnotesize\setlength{\itemsep}{1pt}
+\bibitem{demoura2008z3} L.~de~Moura e N.~Bj{\o}rner, ``Z3: An Efficient SMT Solver'', em \emph{Proc.\ TACAS}, LNCS 4963, pp.~337--340, 2008.
+\bibitem{hoefler2015scientific} T.~Hoefler e R.~Belli, ``Scientific Benchmarking of Parallel Computing Systems: Twelve Ways to Tell the Masses When Reporting Performance Results'', em \emph{Proc.\ ACM/IEEE SC15}, pp.~1--12, 2015.
+\bibitem{morbeck2026znd01} R.~Morbeck, ``Um Protocolo Adversarial de Auditoria de Benchmarks para Sistemas C/SIMD de Baixo N\'ivel'', Merun Labs, Preprint T\'ecnico ZND-01, 2026. DOI: \href{https://doi.org/10.5281/zenodo.25294442}{\texttt{10.5281/zenodo.25294442}}.
+\bibitem{morbeck2026znd03} R.~Morbeck, ``Reprodutibilidade Estat\'istica sob Ru\'ido de Escalonador: Afinidade de N\'ucleo, Caudas (p50/p99 vs.\ IQR) e Colapso Param\'etrico entre Windows e Linux'', Merun Labs, Preprint T\'ecnico ZND-03, 2026. DOI: \href{https://doi.org/10.5281/zenodo.25305914}{\texttt{10.5281/zenodo.25305914}}.
+\bibitem{morbeck2026znd06} R.~Morbeck, ``Port\~oes Est\'aticos de Assembly (ISA Gates) para Reprodutibilidade Bit-Exata em Bibliotecas C17 Zero-FP'', Merun Labs, Preprint T\'ecnico ZND-06, 2026. DOI: \href{https://doi.org/10.5281/zenodo.25294687}{\texttt{10.5281/zenodo.25294687}}.
+\bibitem{morbeck2026znd10} R.~Morbeck, ``Arenas Lineares Est\'aticas (Zero-Malloc) e Disciplina de Pilha $<4\,\text{KiB}$ (\_\_chkstk) em ISO C17'', Merun Labs, Preprint T\'ecnico ZND-10, 2026. DOI: \href{https://doi.org/10.5281/zenodo.25305934}{\texttt{10.5281/zenodo.25305934}}.
+\bibitem{spdx2021} ISO/IEC, ``Information Technology --- Software Package Data Exchange (SPDX) Specification'', ISO/IEC 5962:2021, 2021.
+\bibitem{eucra2024} Parlamento Europeu e Conselho, ``Regulamento (UE) 2024/2847 (Cyber Resilience Act)'', \emph{Jornal Oficial da UE}, 2024.
+\bibitem{german2010understanding} D.~M.~Germ\'an, M.~Di~Penta e J.~Davies, ``Understanding and Auditing the Licensing of Open Source Software Distributions'', em \emph{Proc.\ 18th IEEE ICPC}, pp.~84--93, 2010.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,95 @@
+{
+  "code": "ZND-20",
+  "slug": "sbom-license-gate-c17",
+  "z3_lines": [
+    "Z3_VERSION=5.5.0 ELAPSED_MS=36.8",
+    "  P1 | SAT   | Left-to-right precedence defect    | a=0,b=2,c=1 -> SPDX=0 vs LTR=1",
+    "  P2 | SAT   | Substring prefix false-accept      | prefix 'MIT-*' fooled strncmp('MIT',3) -> must use exact match",
+    "  P3 | UNSAT | Bounded distributive lattice       | AND=max / OR=min satisfies comm, assoc, and both distributivities",
+    "  P4 | UNSAT | AND copyleft/unknown fail-closed   | AND(x, STRONG|UNKNOWN) >= 2 always (zero copyleft leakage)",
+    "  P5 | UNSAT | OR soundness (no false pass)       | OR(x, y) == PERMISSIVE requires x == 0 or y == 0",
+    "  P6 | UNSAT | Inventory aggregation monotonicity | Adding any dependency never reduces aggregate SBOM risk",
+    "Z3_SUITE_PASS=6/6 (2 SAT + 4 UNSAT)"
+  ],
+  "msvc": {
+    "fnv64": "0xd42cf9805112df4f",
+    "text_bytes": 1563,
+    "rdata_bytes": 518,
+    "funcs": 7,
+    "isa": {
+      "FP": 0,
+      "FMA": 0,
+      "DIV": 0,
+      "CHK": 0,
+      "ABI": 0,
+      "EVEX": 0,
+      "INSNS": 480
+    },
+    "meta": [
+      "ADVERSARIAL_SPDX=22/22 FAILCLOSED_INV=4/4 FUZZ_L2=10000/10000",
+      "PARITY_OK entries=4000 bytes=116653 risk=2 counts=3001/666/333/0 fnv64=0xd42cf9805112df4f"
+    ],
+    "stats": {
+      "n": 15,
+      "base_med_ns": 160.21,
+      "base_p95_ns": 164.27,
+      "base_max_ns": 164.27,
+      "cand_med_ns": 65.51,
+      "cand_p95_ns": 87.39,
+      "cand_max_ns": 87.39,
+      "cand_riqr_pct": 2.0760189284078754,
+      "base_riqr_pct": 0.8051931839460836,
+      "speedup_med": 2.454824830977259,
+      "ratio_min": 1.824121753060991,
+      "ratio_max": 2.481538699212112,
+      "riqr_pct": 1.2269106160594656,
+      "ci95_lo": 2.43376264949402,
+      "ci95_hi": 2.4635376853692095,
+      "pos": 15,
+      "neg": 0,
+      "cliff_delta": 1.0,
+      "wilcoxon_w_pos": 120.0,
+      "p_exact": 6.103515625e-05
+    }
+  },
+  "gcc": {
+    "fnv64": "0xd42cf9805112df4f",
+    "text_bytes": 1931,
+    "funcs": 3,
+    "isa": {
+      "FP": 0,
+      "FMA": 0,
+      "DIV": 0,
+      "CHK": 0,
+      "ABI": 1,
+      "EVEX": 0,
+      "INSNS": 396
+    },
+    "meta": [
+      "ADVERSARIAL_SPDX=22/22 FAILCLOSED_INV=4/4 FUZZ_L2=10000/10000",
+      "PARITY_OK entries=4000 bytes=116653 risk=2 counts=3001/666/333/0 fnv64=0xd42cf9805112df4f"
+    ],
+    "stats": {
+      "n": 15,
+      "base_med_ns": 96.73,
+      "base_p95_ns": 116.79,
+      "base_max_ns": 116.79,
+      "cand_med_ns": 75.28,
+      "cand_p95_ns": 76.05,
+      "cand_max_ns": 76.05,
+      "cand_riqr_pct": 1.1158342189160513,
+      "base_riqr_pct": 0.723663806471625,
+      "speedup_med": 1.2855247445933395,
+      "ratio_min": 1.2642706131078223,
+      "ratio_max": 1.5580309498399147,
+      "riqr_pct": 2.2274566248821785,
+      "ci95_lo": 1.2785363913562242,
+      "ci95_hi": 1.2968188473312925,
+      "pos": 15,
+      "neg": 0,
+      "cliff_delta": 1.0,
+      "wilcoxon_w_pos": 120.0,
+      "p_exact": 6.103515625e-05
+    }
+  }
+}

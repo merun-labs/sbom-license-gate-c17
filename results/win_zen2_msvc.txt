@@ -1,0 +1,18 @@
+ADVERSARIAL_SPDX=22/22 FAILCLOSED_INV=4/4 FUZZ_L2=10000/10000
+PARITY_OK entries=4000 bytes=116653 risk=2 counts=3001/666/333/0 fnv64=0xd42cf9805112df4f
+ABBA r=01 base_ns=159.41 cand_ns=87.39 ratio=1.8241
+ABBA r=02 base_ns=160.00 cand_ns=85.37 ratio=1.8741
+ABBA r=03 base_ns=160.02 cand_ns=65.51 ratio=2.4427
+ABBA r=04 base_ns=164.27 cand_ns=66.44 ratio=2.4726
+ABBA r=05 base_ns=160.63 cand_ns=64.73 ratio=2.4816
+ABBA r=06 base_ns=159.76 cand_ns=65.08 ratio=2.4548
+ABBA r=07 base_ns=158.73 cand_ns=65.22 ratio=2.4340
+ABBA r=08 base_ns=159.09 cand_ns=64.68 ratio=2.4595
+ABBA r=09 base_ns=159.48 cand_ns=64.68 ratio=2.4657
+ABBA r=10 base_ns=160.77 cand_ns=65.33 ratio=2.4607
+ABBA r=11 base_ns=161.14 cand_ns=65.41 ratio=2.4635
+ABBA r=12 base_ns=161.22 cand_ns=65.57 ratio=2.4586
+ABBA r=13 base_ns=160.63 cand_ns=66.01 ratio=2.4333
+ABBA r=14 base_ns=160.21 cand_ns=65.74 ratio=2.4369
+ABBA r=15 base_ns=160.41 cand_ns=68.02 ratio=2.3584
+SINK=0x0000000000000000

@@ -1,0 +1,128 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[en]{merun_paper}
+
+\papercode{ZND-20}
+\paperversion{v1.0}
+\paperdate{December 29, 2026}
+\paperdoi{Artifact v1.0 $\cdot$ ORCID: 0009-0009-8291-4263}
+\papersubtitle{Bounded Distributive Risk Lattice, Exact Parenthesized SPDX Precedence, \texttt{Z3} Proofs, and Cross-OS ABBA Latency}
+
+\begin{document}
+\emergencystretch=2.5em
+\setlength{\intextsep}{4pt}\setlength{\textfloatsep}{5pt}\setlength{\parskip}{3pt}
+
+\makepapertitle
+  {Zero-Dependency Deterministic License Inventory and \texttt{SPDX}/\texttt{EU CRA} Compliance Gate in ISO C17 and \texttt{Z3}}
+  {SBOM, SPDX, EU Cyber Resilience Act, Copyleft Gate, Distributive Lattice, Z3 SMT, ISO C17}
+  {Compliance with the European Cyber Resilience Act (\texttt{EU CRA}) requires auditable Software Bills of Materials (\texttt{SBOM}) that reliably prevent accidental copyleft or unknown-license contamination. Existing scanners often depend on heavyweight runtimes or heuristic substring matching vulnerable to prefix spoofing (\texttt{MIT-like}) and operator-precedence bugs. We formalize \texttt{SPDX} expression auditing as a four-element bounded distributive lattice ($\text{PERMISSIVE} < \text{WEAK} < \text{STRONG} < \text{UNKNOWN}$) where $\texttt{AND}=\max$ and $\texttt{OR}=\min$ under strict ISO/IEC~5962 Annex~D precedence (parentheses $>$ \texttt{AND} $>$ \texttt{OR}), implemented in a zero-malloc, Zero-FP ISO C17 translation unit. Six \texttt{Z3 5.5.0} proofs (\texttt{2 SAT + 4 UNSAT}) expose precedence/prefix defects and discharge lattice distributivity, copyleft non-masking, \texttt{OR}-soundness, and monotonic aggregation. Six-class \texttt{ISA Gate v1.2} certifies \textbf{\texttt{0 FP/FMA/DIV/CHK/EVEX}} on \texttt{MSVC 19.50} and \texttt{GCC 13.3.0} with bit-exact \texttt{FNV-64} parity (\texttt{0xd42cf9805112df4f}). Over $4{,}000$ dependencies ($r=15$, Core~2), our TU runs at $65.5\,\text{ns/dep}$ on MSVC (\textbf{$2.45\times$}, $\text{rIQR}=1.23\%$) and $75.3\,\text{ns/dep}$ on GCC (\textbf{$1.29\times$}, $\text{rIQR}=2.23\%$).}
+  {A conformidade com o \emph{EU Cyber Resilience Act} (\texttt{EU CRA}) exige invent\'arios reproduz\'iveis de componentes (\texttt{SBOM}) capazes de impedir contamina\c{c}\~ao acidental por \emph{copyleft} ou licen\c{c}as desconhecidas. Verificadores convencionais frequentemente dependem de \emph{runtimes} pesados ou buscas por subcadeia vulner\'aveis a prefixos falsos (\texttt{MIT-like}) e erros de preced\^encia. Formalizamos a auditoria de express\~oes \texttt{SPDX} como um reticulado distributivo limitado de quatro n\'iveis ($\text{PERMISSIVE} < \text{WEAK} < \text{STRONG} < \text{UNKNOWN}$) com $\texttt{AND}=\max$ e $\texttt{OR}=\min$ sob preced\^encia estrita do Anexo~D da ISO/IEC~5962 (par\^enteses $>$ \texttt{AND} $>$ \texttt{OR}), em unidade ISO C17 sem \texttt{malloc} e Zero-FP. Seis provas \texttt{Z3 5.5.0} (\texttt{2 SAT + 4 UNSAT}) exibem defeitos de preced\^encia/prefixo e provam distributividade, n\~ao mascaramento de \emph{copyleft}, solidez do \texttt{OR} e monotonicidade. O \texttt{ISA Gate v1.2} certifica \textbf{\texttt{0 FP/FMA/DIV/CHK/EVEX}} em \texttt{MSVC 19.50} e \texttt{GCC 13.3.0} com paridade \texttt{FNV-64} (\texttt{0xd42cf9805112df4f}). Sobre $4.000$ depend\^encias ($r=15$, N\'ucleo~2), o port\~ao roda em $65{,}5\,\text{ns/dep.}$ no MSVC (\textbf{$2{,}45\times$}, $\text{rIQR}=1{,}23\%$) e $75{,}3\,\text{ns/dep.}$ no GCC (\textbf{$1{,}29\times$}, $\text{rIQR}=2{,}23\%$).}
+  {Licensed under CC BY 4.0. Companion MIT C17 + Z3 artifact and PT-BR edition in the same repository: \url{https://github.com/merun-labs/sbom-license-gate-c17}.}
+
+\section{Introduction and Problem Formulation}
+The EU Cyber Resilience Act (Regulation (EU) 2024/2847~\cite{eucra2024}) mandates machine-readable SBOMs covering third-party components, while commercial engineering teams must guarantee that permissive products are never silently linked against strong-copyleft (\texttt{GPL}/\texttt{AGPL}) or unclassified code. Ad-hoc CI scripts commonly grep for \texttt{MIT} substrings or evaluate \texttt{AND}/\texttt{OR} left-to-right, violating the ISO/IEC~5962 SPDX specification~\cite{spdx2021}. We design a self-contained Zero-FP ISO C17 license gate backed by an SMT-verified risk lattice.
+
+\section{Deterministic Zero-FP ISO C17 Design and \texttt{Z3 5.5.0} Proofs}
+\label{sec:design}
+The isolated TU (\texttt{src/sbom\_gate\_tu.c}) maps canonical sorted SPDX identifiers via exact binary search ($19$ canonical IDs; any unrecognized token, control byte, unbalanced parenthesis, or malformed operator immediately fails closed to \texttt{LIC\_UNKNOWN\_REJECT = 3}). Compound expressions (including nested parentheses up to depth $16$ inside a $64\,\text{B}$ static stack frame~\cite{morbeck2026znd10}, zero recursion, zero \texttt{malloc}) are evaluated in a single linear pass realizing $\texttt{AND}=\max$ (conjunctive obligation) and $\texttt{OR}=\min$ (disjunctive choice), enforcing parentheses $>$ \texttt{AND} $>$ \texttt{OR} per SPDX Annex~D.
+
+\par\smallskip\noindent
+\begin{minipage}{\linewidth}
+\centering
+\refstepcounter{table}\label{tab:z3}
+{\footnotesize\textbf{Table~\thetable:} \texttt{Z3 5.5.0} formal verification suite (\texttt{verify\_sbom\_z3.py}): \texttt{2 SAT + 4 UNSAT} discharged in $36.8\,\text{ms}$~\cite{demoura2008z3}.\par}
+\vspace{2pt}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{6.3cm}@{}}
+\toprule
+\# & Theorem / Defect & Status & Concrete Witness or Proven Invariant \\
+\midrule
+P1 & Left-to-right precedence bug & \texttt{SAT} & $a{=}0,b{=}2,c{=}1 \Rightarrow \text{SPDX}{=}0$ vs.\ $\text{LTR}{=}1$ \\
+P2 & Substring prefix spoof & \texttt{SAT} & \texttt{MIT-*} fools \texttt{strncmp(MIT,3)}; exact match required \\
+P3 & Bounded distributive lattice & \texttt{UNSAT} & $\max$/$\min$ on $\{0..3\}$: comm., assoc., both distributivities \\
+P4 & Copyleft/unknown non-mask & \texttt{UNSAT} & $\texttt{AND}(x,\text{STRONG}\mid\text{UNK}) \ge 2$ always \\
+P5 & \texttt{OR} soundness law & \texttt{UNSAT} & $\texttt{OR}(x,y)=0 \Rightarrow x=0 \lor y=0$ (no false pass) \\
+P6 & Inventory monotonicity & \texttt{UNSAT} & Adding a dependency never decreases aggregate risk \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\par\smallskip
+
+\noindent\textbf{Six-Class Static \texttt{ISA Gate v1.2} and Cross-OS Bit-Exact Parity.} Compiling the isolated translation unit (\path{src/sbom_gate_tu.c}) under \texttt{MSVC 19.50} (\texttt{/O2 /std:c17 /W4 /WX /fp:precise}) and \texttt{GCC 13.3.0} (\texttt{-O2 -std=c17 -Wall -Wextra -Werror -ffp-contract=off}) produced zero warnings and passed our six-class static disassembly audit~\cite{morbeck2026znd06} (\texttt{dumpbin /disasm} and \texttt{objdump -d -M intel}): \textbf{\texttt{0 FP / 0 FMA / 0 DIV / 0 CHK / 0 EVEX}} on both toolchains ($n_{\mathrm{ABI}}=0/1$ untyped 128-bit XMM moves; complete \texttt{.text} footprint across 7 C functions (3 ELF symbols post-inlining on GCC): $1{,}563\,\text{B}$ MSVC, $1{,}931\,\text{B}$ GCC; $0$ heap allocations inside the TU). Across Windows~11 and Linux~WSL2 on identical AMD Zen~2 silicon, all \texttt{L2} adversarial/fuzz self-tests passed and the deterministic output hash matched bit-for-bit (\texttt{FNV-64} \path{0xd42cf9805112df4f}).
+
+
+\section{Cross-OS ABBA Evaluation and Microarchitectural Analysis}
+\label{sec:eval}
+On a synthetic $4{,}000$-dependency SBOM ($116{,}653\,\text{B}$, yielding exact category counts $3{,}001$ permissive, $666$ weak copyleft, $333$ strong copyleft, $0$ unknown; aggregate risk $= 2$, \texttt{22/22} adversarial SPDX expression tests, \texttt{4/4} fail-closed inventory guards including empty \texttt{len=0}/missing-\texttt{LF}/control-byte rejection, and \texttt{10,000/10,000} \texttt{L2} fuzz inputs passing), we compared our zero-malloc binary-search gate against a heap-allocating \texttt{strtok} + linear-scan baseline ($40$ passes per ABBA half-block, $r=15$, Core~2). Our TU audits an entire $4{,}000$-component SBOM in $\approx 0.26$--$0.30\,\text{ms}$ ($65.5\,\text{ns/dep}$ MSVC, \textbf{$2.45\times$}; $75.3\,\text{ns/dep}$ GCC, \textbf{$1.29\times$}), sustaining $\approx 13.3\,\text{M components/s}$ on a single CPU core.
+
+\par\smallskip\noindent
+\begin{minipage}{\linewidth}
+\centering
+\refstepcounter{table}\label{tab:abba}
+{\footnotesize\textbf{Table~\thetable:} Cross-OS ABBA paired evaluation ($r{=}15$, Core~2, AMD Ryzen 9 3950X Zen~2; exact $2^{15}$ Wilcoxon $p{=}6.10\times 10^{-5}$, $|\delta|{=}1.00$).\par}
+\vspace{2pt}
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Toolchain / OS & Base \texttt{p50} & Cand \texttt{p50} & Cand \texttt{max} & Median Ratio & 95\% Boot.\ CI & rIQR & \texttt{.text} (B) \\
+\midrule
+\texttt{MSVC 19.50} (Win 11) & $160.21$ & $65.51$ & $87.39$ & \textbf{$2.45\times$} & $[2.43,\,2.46]$ & $1.23\%$ & $1{,}563$ \\
+\texttt{GCC 13.3.0} (WSL2) & $96.73$ & $75.28$ & $76.05$ & \textbf{$1.29\times$} & $[1.28,\,1.30]$ & $2.23\%$ & $1{,}931$ \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\par\smallskip
+
+\par\smallskip\noindent
+\begin{minipage}{\linewidth}
+\centering
+\resizebox{0.96\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \node[font=\footnotesize\bfseries,anchor=west] at (0,35.0) {Cross-OS ABBA Median Latency (ns/dep, lower is better; AMD Zen~2, $r=15$)};
+  \draw[gray!60,thin] (0,6) -- (110,6);
+  \draw[gray!60,thin] (0,6) -- (0,30);
+  \fill[gray!65!black] (12,6) rectangle (28,27.5);
+  \node[font=\scriptsize,anchor=south] at (20,27.9) {160.2};
+  \fill[blue!65!black] (31,6) rectangle (47,14.79);
+  \node[font=\scriptsize,anchor=south] at (39,15.19) {65.51};
+  \node[font=\scriptsize,anchor=north] at (29.5,5.2) {MSVC 19.50 (Win 11)};
+
+  \fill[gray!65!black] (64,6) rectangle (80,18.98);
+  \node[font=\scriptsize,anchor=south] at (72,19.38) {96.73};
+  \fill[teal!70!black] (82,6) rectangle (98,16.1);
+  \node[font=\scriptsize,anchor=south] at (90,16.5) {75.28};
+  \node[font=\scriptsize,anchor=north] at (81.0,5.2) {GCC 13.3.0 (WSL2)};
+
+  \fill[gray!65!black] (113,25) rectangle (117,28); \node[font=\scriptsize,anchor=west] at (118,26.5) {Baseline};
+  \fill[blue!65!black] (113,19) rectangle (117,22); \node[font=\scriptsize,anchor=west] at (118,20.5) {Zero-FP C17 (MSVC)};
+  \fill[teal!70!black] (113,13) rectangle (117,16); \node[font=\scriptsize,anchor=west] at (118,14.5) {Zero-FP C17 (GCC)};
+\end{tikzpicture}}
+\vspace{1pt}
+\refstepcounter{figure}\label{fig:abba}
+{\footnotesize\textbf{Figure~\thefigure:} Paired median latency (ns/dep) comparing baseline vs.\ isolated Zero-FP ISO C17 TU across both toolchains on Zen~2.\par}
+\end{minipage}
+\par\smallskip
+
+\section{Related Work, Threats to Validity, and Artifact Appendix}
+\noindent\textbf{Related Work.} SPDX (ISO/IEC~5962~\cite{spdx2021}) and CycloneDX standardize SBOM serialization, while algebraic models of license compatibility were studied by Germ\'an et~al.~\cite{german2010understanding}. Unlike Node/Python/Java SBOM scanners that introduce hundreds of transitive packages, our $<1.9\,\text{KiB}$ Zero-FP C17 gate requires zero runtime dependencies and carries SMT proofs of non-masking.
+
+\noindent\textbf{Threats to Validity.}
+\textbf{Construct:} Measurements evaluate deterministic in-memory kernel latency, worst-case block tails (\texttt{max}), bit-exact parity, and SMT invariants rather than disk or network I/O.
+\textbf{Internal:} Windows DPC/DVFS jitter and WSL2 virtualized timer overhead are controlled via palindromic ABBA interleaving ($r=15$), Core~2 affinity, adequate batch windows, and anti-DCE checksum sinks~\cite{hoefler2015scientific,morbeck2026znd01,morbeck2026znd03}.
+\textbf{External:} Both toolchains ran on AMD Zen~2 x86-64; ARM64/RISC-V scalar latencies may differ while integer parity remains identical by ISO C17 semantics.
+\textbf{Conclusion:} Non-parametric Bootstrap CIs ($B=4{,}000$), exact $2^{15}$ Wilcoxon signed-rank $p$-values on $\ln(B_i/C_i)$, and Cliff's $\delta$ require zero Gaussian assumptions; all cross-compiler and OS dispersion trade-offs are reported verbatim.
+
+{\raggedright\noindent\textbf{Artifact Appendix (AEC).} MIT repository: \url{https://github.com/merun-labs/sbom-license-gate-c17}. Includes \path{src/sbom_gate_tu.c}, \path{src/bench_sbom.c}, \path{verify_sbom_z3.py}, \path{Makefile}, \path{build_msvc.bat}, and archived assembly/statistical logs in \path{results/}. Single-command reproduction (\texttt{make test} on Linux, \path{build_msvc.bat} on Windows; requires \texttt{z3-solver}) finishes in $< 30\,\text{s}$, verifying all six \texttt{Z3} proofs (Table~\ref{tab:z3}), the \texttt{L2} adversarial/fuzz suites, the $15$ paired ABBA runs underlying Table~2 and Figure~\ref{fig:abba}, and bit-exact \texttt{FNV-64} parity (\path{0xd42cf9805112df4f}).\par}
+
+\begin{thebibliography}{9}
+\footnotesize\setlength{\itemsep}{1pt}
+\bibitem{demoura2008z3} L.~de~Moura and N.~Bj{\o}rner, ``Z3: An Efficient SMT Solver,'' in \emph{Proc.\ TACAS}, LNCS 4963, pp.~337--340, 2008.
+\bibitem{hoefler2015scientific} T.~Hoefler and R.~Belli, ``Scientific Benchmarking of Parallel Computing Systems: Twelve Ways to Tell the Masses When Reporting Performance Results,'' in \emph{Proc.\ ACM/IEEE SC15}, pp.~1--12, 2015.
+\bibitem{morbeck2026znd01} R.~Morbeck, ``An Adversarial Benchmarking Protocol for Low-Level C/SIMD Systems,'' Merun Labs, Technical Preprint ZND-01, 2026. DOI: \href{https://doi.org/10.5281/zenodo.25294442}{\texttt{10.5281/zenodo.25294442}}.
+\bibitem{morbeck2026znd03} R.~Morbeck, ``Statistical Reproducibility Under OS Scheduler Noise: Quantifying Core Affinity, Tail Latencies (p50/p99 vs.\ IQR), and Parametric Breakdown Across Windows and Linux,'' Merun Labs, Technical Preprint ZND-03, 2026. DOI: \href{https://doi.org/10.5281/zenodo.25305914}{\texttt{10.5281/zenodo.25305914}}.
+\bibitem{morbeck2026znd06} R.~Morbeck, ``Static Assembly Gates (ISA Gates) for Bit-Exact Reproducibility in Zero-FP C17 Libraries,'' Merun Labs, Technical Preprint ZND-06, 2026. DOI: \href{https://doi.org/10.5281/zenodo.25294687}{\texttt{10.5281/zenodo.25294687}}.
+\bibitem{morbeck2026znd10} R.~Morbeck, ``Static Linear Arenas (Zero-Malloc) and Sub-4\,KiB Stack Discipline (\_\_chkstk) in Deterministic ISO C17,'' Merun Labs, Technical Preprint ZND-10, 2026. DOI: \href{https://doi.org/10.5281/zenodo.25305934}{\texttt{10.5281/zenodo.25305934}}.
+\bibitem{spdx2021} ISO/IEC, ``Information Technology --- Software Package Data Exchange (SPDX) Specification,'' ISO/IEC 5962:2021, 2021.
+\bibitem{eucra2024} European Parliament and Council, ``Regulation (EU) 2024/2847 (Cyber Resilience Act),'' \emph{Official Journal of the EU}, 2024.
+\bibitem{german2010understanding} D.~M.~Germ\'an, M.~Di~Penta, and J.~Davies, ``Understanding and Auditing the Licensing of Open Source Software Distributions,'' in \emph{Proc.\ 18th IEEE ICPC}, pp.~84--93, 2010.
+\end{thebibliography}
+\end{document}

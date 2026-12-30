@@ -1,0 +1,244 @@
+% ==============================================================================
+% merun_paper.sty — Template Científico Público Bilíngue da Merun Labs (Série ZND)
+% Padrão internacional Zenodo / CERN / OpenAIRE / IEEE-style (CC BY 4.0)
+% 100% offline / zero pacotes externos além do MiKTeX base (LaTeX2e 2025)
+% Opções: [en] (Inglês Internacional) ou [ptbr] (Português do Brasil)
+% ==============================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{merun_paper}[2026/12/15 v1.0 Merun Labs Public Scientific Preprint Style]
+
+\newif\ifmerun@ptbr
+\merun@ptbrfalse
+\DeclareOption{en}{\merun@ptbrfalse}
+\DeclareOption{ptbr}{\merun@ptbrtrue}
+\ProcessOptions\relax
+
+% --- Codificação e fontes (padrão acadêmico Latin Modern) ---
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage{lmodern}
+
+% --- Matemática, tabelas, cor, gráficos TikZ e quadros (MiKTeX base offline) ---
+\RequirePackage{amsmath,amssymb}
+\RequirePackage{array}
+\RequirePackage{xcolor}
+\RequirePackage{tikz}
+\RequirePackage{tcolorbox}
+\RequirePackage{url}
+
+% --- Hiperlinks PDF nativos (/URI) e metadados (/Title, /Author) 100% offline sem hyperref/kvsetkeys ---
+\providecommand{\href}[2]{%
+  \ifdefined\pdfstartlink
+    \pdfstartlink attr{/Border[0 0 0]} user{/Subtype/Link /A<< /Type/Action /S/URI /URI(#1) >>}#2\pdfendlink
+  \else
+    #2%
+  \fi
+}
+\let\merun@rawurl\url
+\renewcommand{\url}[1]{\href{#1}{\merun@rawurl{#1}}}
+\emergencystretch=3.5em
+
+% --- Auto-ajuste proporcional de tabelas e figuras largas sem distorcer as estreitas ---
+\newsavebox{\merun@fitbox}
+\newenvironment{fitbox}{\begin{lrbox}{\merun@fitbox}}{\end{lrbox}\ifdim\wd\merun@fitbox>\linewidth\resizebox{\linewidth}{!}{\usebox{\merun@fitbox}}\else\usebox{\merun@fitbox}\fi}
+
+% --- Rótulos conforme idioma ---
+\ifmerun@ptbr
+  \renewcommand{\contentsname}{Sum\'ario}
+  \renewcommand{\tablename}{Tabela}
+  \renewcommand{\figurename}{Figura}
+  \renewcommand{\appendixname}{Ap\^endice}
+  \renewcommand{\refname}{Refer\^encias}
+  \newcommand{\@paperlabel}{ARTIGO T\'ECNICO \textperiodcentered{} PREPRINT ABERTO}
+  \newcommand{\@pagelabel}{P\'ag.}
+  \newcommand{\@oflabel}{de}
+  \newcommand{\@licenselabel}{Licen\c{c}a Aberta: CC BY 4.0}
+  \newcommand{\@countrylabel}{Brasil}
+  \newcommand{\@twinlabel}{Vers\~ao em Portugu\^es (PT-BR) \textperiodcentered{} Par g\^emeo em Ingl\^es dispon\'ivel no mesmo reposit\'orio}
+\else
+  \renewcommand{\contentsname}{Contents}
+  \renewcommand{\tablename}{Table}
+  \renewcommand{\figurename}{Figure}
+  \renewcommand{\appendixname}{Appendix}
+  \renewcommand{\refname}{References}
+  \newcommand{\@paperlabel}{TECHNICAL PREPRINT \textperiodcentered{} OPEN RESEARCH}
+  \newcommand{\@pagelabel}{Page}
+  \newcommand{\@oflabel}{of}
+  \newcommand{\@licenselabel}{Open License: CC BY 4.0}
+  \newcommand{\@countrylabel}{Brazil}
+  \newcommand{\@twinlabel}{English Edition (EN) \textperiodcentered{} Companion Brazilian Portuguese (PT-BR) PDF in the same repository}
+\fi
+
+% --- Geometria A4 (210mm x 297mm) com margens equilibradas 22mm ---
+\setlength{\pdfpagewidth}{210mm}
+\setlength{\pdfpageheight}{297mm}
+\setlength{\paperwidth}{210mm}
+\setlength{\paperheight}{297mm}
+\setlength{\hoffset}{-1in}
+\setlength{\voffset}{-1in}
+\setlength{\oddsidemargin}{22mm}
+\setlength{\evensidemargin}{22mm}
+\setlength{\textwidth}{166mm}
+\setlength{\topmargin}{12mm}
+\setlength{\headheight}{14pt}
+\setlength{\headsep}{7mm}
+\setlength{\textheight}{244mm}
+\setlength{\footskip}{11mm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+
+% --- Paleta científica sóbria (sem marca d'água confidencial) ---
+\definecolor{PaperNavy}{HTML}{10233F}
+\definecolor{PaperSlate}{HTML}{334155}
+\definecolor{PaperMuted}{HTML}{64748B}
+\definecolor{PaperLine}{HTML}{CBD5E1}
+\definecolor{PaperBg}{HTML}{F8FAFC}
+\definecolor{PaperAccent}{HTML}{1D4ED8}
+\definecolor{PaperGreen}{HTML}{14532D}
+\definecolor{PaperGreenBg}{HTML}{F4FAF6}
+\definecolor{PaperAmber}{HTML}{92400E}
+\definecolor{PaperRed}{HTML}{991B1B}
+
+% --- Metadados configuráveis ---
+\newcommand{\@papercode}{ZND-00}
+\newcommand{\@paperversion}{v1.0}
+\newcommand{\@paperdate}{\today}
+\newcommand{\@paperdoi}{Zenodo DOI: pending deposit}
+\newcommand{\@paperorcid}{0009-0009-8291-4263}
+\newcommand{\@papersubtitle}{}
+
+\newcommand{\papercode}[1]{\renewcommand{\@papercode}{#1}}
+\newcommand{\paperversion}[1]{\renewcommand{\@paperversion}{#1}}
+\newcommand{\paperdate}[1]{\renewcommand{\@paperdate}{#1}}
+\newcommand{\paperdoi}[1]{\renewcommand{\@paperdoi}{#1}}
+\newcommand{\paperorcid}[1]{\renewcommand{\@paperorcid}{#1}}
+\newcommand{\papersubtitle}[1]{\renewcommand{\@papersubtitle}{#1}}
+\newcommand{\papertwinlabel}[1]{\renewcommand{\@twinlabel}{#1}}
+
+% --- Contagem exata da última página ---
+\AtEndDocument{\immediate\write\@auxout{\string\newlabel{PaperLastPage}{{}{\thepage}}}}
+
+% --- Cabeçalho e rodapé acadêmicos limpos ---
+\newcommand{\ps@merunpaper}{%
+  \renewcommand{\@oddhead}{%
+    \vbox{%
+      \hbox to \textwidth{%
+        {\scriptsize\sffamily\bfseries\color{PaperNavy} MERUN LABS}%
+        {\scriptsize\sffamily\color{PaperMuted} \enspace\textperiodcentered\enspace \@paperlabel}%
+        \hfill
+        {\scriptsize\sffamily\color{PaperSlate} \@papercode\enspace\textperiodcentered\enspace \@paperversion\enspace\textperiodcentered\enspace \@paperdate}%
+      }%
+      \vspace{3pt}%
+      \color{PaperLine}\hrule height 0.5pt%
+    }%
+  }%
+  \renewcommand{\@evenhead}{\@oddhead}%
+  \renewcommand{\@oddfoot}{%
+    \vbox{%
+      \color{PaperLine}\hrule height 0.5pt%
+      \vspace{3pt}%
+      \hbox to \textwidth{%
+        {\scriptsize\sffamily\color{PaperMuted} R.\ Morbeck \textperiodcentered{} Merun Labs, Bras\'ilia, DF, \@countrylabel\ \textperiodcentered{} \@licenselabel}%
+        \hfill
+        {\scriptsize\sffamily\color{PaperSlate} \@pagelabel\ \thepage\ \@oflabel\ \pageref{PaperLastPage}}%
+      }%
+    }%
+  }%
+  \renewcommand{\@evenfoot}{\@oddfoot}%
+}
+\pagestyle{merunpaper}
+
+% --- Fios de tabela estilo booktabs (offline) ---
+\newcommand{\toprule}{\hline\noalign{\vskip 2pt}}
+\newcommand{\midrule}{\noalign{\vskip 2pt}\hline\noalign{\vskip 2pt}}
+\newcommand{\bottomrule}{\noalign{\vskip 2pt}\hline}
+
+% --- Ambientes matemáticos e caixas ---
+\newtheorem{definition}{\ifmerun@ptbr Defini\c{c}\~ao\else Definition\fi}[section]
+\newtheorem{proposition}{\ifmerun@ptbr Proposi\c{c}\~ao\else Proposition\fi}[section]
+\newtheorem{criterion}{\ifmerun@ptbr Crit\'erio\else Criterion\fi}[section]
+
+\newtcolorbox{paperbox}[1]{%
+  colback=PaperBg,
+  colframe=PaperNavy,
+  coltitle=PaperNavy,
+  colbacktitle=PaperBg,
+  fonttitle=\sffamily\bfseries\footnotesize,
+  title={#1},
+  boxrule=0.6pt,
+  arc=1.5pt,
+  left=8pt,right=8pt,top=5pt,bottom=5pt,
+  titlerule=0.4pt
+}
+
+\newtcolorbox{protocolbox}[1]{%
+  colback=PaperGreenBg,
+  colframe=PaperGreen,
+  coltitle=PaperGreen,
+  colbacktitle=PaperGreenBg,
+  fonttitle=\sffamily\bfseries\footnotesize,
+  title={#1},
+  boxrule=0.6pt,
+  arc=1.5pt,
+  left=8pt,right=8pt,top=5pt,bottom=5pt,
+  titlerule=0.4pt
+}
+
+% --- Bloco de título acadêmico bilíngue (com Abstract + Resumo na pág. 1) ---
+\newcommand{\makepapertitle}[5]{%
+  % #1 = Título principal, #2 = Palavras-chave, #3 = Abstract (EN), #4 = Resumo (PT-BR), #5 = Nota de licença/DOI
+  \ifdefined\pdfinfo
+    \pdfinfo{
+      /Title (\@papercode\space \@paperversion\space - Merun Labs Open Research)
+      /Author (R. Morbeck - ORCID 0009-0009-8291-4263)
+      /Subject (Merun Labs Technical Preprint \@papercode)
+      /Creator (Merun Labs LaTeX2e / pdfTeX)
+    }%
+  \fi
+  \thispagestyle{merunpaper}
+  \vspace*{-2pt}
+  {\scriptsize\sffamily\bfseries\color{PaperAccent} \@papercode\enspace\textperiodcentered\enspace \@paperlabel\enspace\textperiodcentered\enspace \@paperdoi}\par
+  \vspace{4pt}
+  {\LARGE\bfseries\raggedright\color{PaperNavy} #1\par}
+  \vspace{4pt}
+  {\normalsize\itshape\color{PaperSlate} \@papersubtitle\par}
+  \vspace{8pt}
+  {\normalsize\sffamily\bfseries\color{PaperNavy} R.\ Morbeck}\par
+  {\footnotesize\sffamily\color{PaperSlate} Merun Labs, Bras\'ilia, DF, \@countrylabel\ifx\@paperorcid\@empty\else\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/\@paperorcid}{\@paperorcid}\fi}\par
+  {\scriptsize\sffamily\color{PaperMuted} \@paperdate\enspace\textperiodcentered\enspace \@twinlabel}\par
+  \vspace{6pt}
+  {\color{PaperNavy}\hrule height 1.0pt}
+  \vspace{8pt}
+  \ifmerun@ptbr
+    \begin{paperbox}{Resumo (Portugu\^es)}
+      \small #4
+    \end{paperbox}
+    \vspace{2pt}
+    \begin{paperbox}{Abstract (English)}
+      \small #3
+    \end{paperbox}
+  \else
+    \begin{paperbox}{Abstract (English)}
+      \small #3
+    \end{paperbox}
+    \vspace{2pt}
+    \begin{paperbox}{Resumo (Portugu\^es do Brasil)}
+      \small #4
+    \end{paperbox}
+  \fi
+  \vspace{2pt}
+  {\footnotesize\sffamily\color{PaperSlate}\raggedright\textbf{\ifmerun@ptbr Palavras-chave:\else Keywords:\fi} #2\par}
+  {\scriptsize\sffamily\color{PaperMuted}\raggedright #5\par}
+  \vspace{4pt}
+  {\color{PaperLine}\hrule height 0.5pt}
+  \vspace{6pt}
+}
+
+% --- Operadores matemáticos ---
+\DeclareMathOperator*{\median}{median}
+\DeclareMathOperator{\iqr}{IQR}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+
+\endinput

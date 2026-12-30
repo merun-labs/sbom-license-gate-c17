@@ -1,0 +1,9 @@
+ISA Gate v1.2 — GCC 13.3.0 (-O2 -std=c17 -Wall -Wextra -Werror -ffp-contract=off) — src/sbom_gate_tu.c
+funcs=3 text_bytes=1931 insns=396
+FP=0
+FMA=0
+DIV=0
+CHK=0
+ABI=1
+EVEX=0
+verdict=PASS

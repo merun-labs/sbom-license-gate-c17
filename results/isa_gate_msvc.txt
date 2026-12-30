@@ -1,0 +1,9 @@
+ISA Gate v1.2 — MSVC 19.50.35729 (/O2 /std:c17 /W4 /WX /fp:precise) — src/sbom_gate_tu.c
+funcs=7 text_bytes=1563 rdata_bytes=518 insns=480
+FP=0
+FMA=0
+DIV=0
+CHK=0
+ABI=0
+EVEX=0
+verdict=PASS

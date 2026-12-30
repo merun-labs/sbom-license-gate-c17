@@ -1,0 +1,31 @@
+{
+  "title": "sbom-license-gate-c17: Zero-Dependency Deterministic License Inventory and SPDX/EU CRA Compliance Gate in ISO C17 and Z3",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "version": "1.0.0",
+  "license": "cc-by-4.0",
+  "creators": [
+    {
+      "name": "Morbeck, R.",
+      "affiliation": "Merun Labs, Brasília, DF, Brazil",
+      "orcid": "0009-0009-8291-4263"
+    }
+  ],
+  "keywords": [
+    "SBOM",
+    "SPDX",
+    "EU Cyber Resilience Act",
+    "Copyleft Gate",
+    "Distributive Lattice",
+    "Z3 SMT",
+    "ISO C17"
+  ],
+  "description": "Compliance with the EU Cyber Resilience Act (EU CRA) requires reproducible Software Bills of Materials (SBOMs) that prevent accidental copyleft or unknown-license contamination. Existing license scanners rely on heavy runtimes or heuristic substring matching vulnerable to prefix spoofing and operator precedence bugs. We formalize SPDX risk evaluation as a four-level bounded distributive lattice (PERMISSIVE < WEAK < STRONG < UNKNOWN) where AND maps to max and OR maps to min under strict ISO/IEC 5962 Annex D precedence (parentheses > AND > OR), implemented as a zero-malloc, Zero-FP ISO C17 translation unit with a 64-byte static stack evaluator. Six Z3 5.5.0 proofs (2 SAT + 4 UNSAT) demonstrate precedence/substring failures and prove distributivity, copyleft non-masking, and inventory monotonicity. Six-class ISA Gate v1.2 certifies 0 FP/FMA/DIV/CHK/EVEX on MSVC 19.50 and GCC 13.3.0 with bit-exact parity (0xd42cf9805112df4f). Over 4,000 dependencies (r=15, Core 2), our gate reaches 2.45x on MSVC (160.2 to 65.5 ns/dep) and 1.29x on GCC (96.7 to 75.3 ns/dep).",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/merun-labs/sbom-license-gate-c17",
+      "relation": "isSupplementedBy",
+      "resource_type": "software"
+    }
+  ]
+}

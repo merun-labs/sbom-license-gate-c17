@@ -1,0 +1,8 @@
+Z3_VERSION=5.5.0 ELAPSED_MS=36.8
+  P1 | SAT   | Left-to-right precedence defect    | a=0,b=2,c=1 -> SPDX=0 vs LTR=1
+  P2 | SAT   | Substring prefix false-accept      | prefix 'MIT-*' fooled strncmp('MIT',3) -> must use exact match
+  P3 | UNSAT | Bounded distributive lattice       | AND=max / OR=min satisfies comm, assoc, and both distributivities
+  P4 | UNSAT | AND copyleft/unknown fail-closed   | AND(x, STRONG|UNKNOWN) >= 2 always (zero copyleft leakage)
+  P5 | UNSAT | OR soundness (no false pass)       | OR(x, y) == PERMISSIVE requires x == 0 or y == 0
+  P6 | UNSAT | Inventory aggregation monotonicity | Adding any dependency never reduces aggregate SBOM risk
+Z3_SUITE_PASS=6/6 (2 SAT + 4 UNSAT)
