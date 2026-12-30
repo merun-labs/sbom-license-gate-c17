@@ -1,9 +1,11 @@
 cff-version: 1.2.0
 message: "If you use this artifact or preprint, please cite it as below."
 title: "Zero-Dependency Deterministic License Inventory and SPDX/EU CRA Compliance Gate in ISO C17 and Z3"
-version: "1.0.0"
-date-released: "2026-12-29"
+version: "1.0.1"
+date-released: "2026-12-30"
 license: "MIT"
+doi: "10.5281/zenodo.25802183"
+url: "https://doi.org/10.5281/zenodo.25802183"
 repository-code: "https://github.com/merun-labs/sbom-license-gate-c17"
 authors:
   - family-names: "Morbeck"

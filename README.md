@@ -1,9 +1,14 @@
-# `sbom-license-gate-c17` (`ZND-20` · `v1.0.0`)
+# `sbom-license-gate-c17` (`ZND-20` · `v1.0.1`)
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25802183.svg)](https://doi.org/10.5281/zenodo.25802183)
+[![ORCID](https://img.shields.io/badge/ORCID-0009--0009--8291--4263-A6CE39.svg)](https://orcid.org/0009-0009-8291-4263)
+[![Bitcoin Prior Art](https://img.shields.io/badge/Bitcoin%20Block-%23982298-F7931A.svg)](proof/registrarobra/README.md)
 **Zero-Dependency Deterministic License Inventory and SPDX/EU CRA Compliance Gate in ISO C17 and Z3**
 
 - **Author:** R. Morbeck (Merun Labs, Brasília, DF, Brazil · ORCID: `0009-0009-8291-4263`)
 - **Preprint (EN + PT-BR, CC BY 4.0):** [`paper/ZND-20_Deterministic_SBOM_SPDX_License_Gate_C17_EN.pdf`](paper/ZND-20_Deterministic_SBOM_SPDX_License_Gate_C17_EN.pdf) and [`paper/ZND-20_Inventario_Licencas_SBOM_Deterministico_C17_PT-BR.pdf`](paper/ZND-20_Inventario_Licencas_SBOM_Deterministico_C17_PT-BR.pdf)
+- **Permanent Archival DOI (Zenodo / CERN):** [`10.5281/zenodo.25802183`](https://doi.org/10.5281/zenodo.25802183) (Concept DOI — resolves to latest version)
 - **Code License:** MIT (`LICENSE`)
 
 ## Summary of Verified Results (`2026-12-29`)

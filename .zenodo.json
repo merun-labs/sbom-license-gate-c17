@@ -2,7 +2,7 @@
   "title": "sbom-license-gate-c17: Zero-Dependency Deterministic License Inventory and SPDX/EU CRA Compliance Gate in ISO C17 and Z3",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "license": "cc-by-4.0",
   "creators": [
     {
@@ -26,6 +26,11 @@
       "identifier": "https://github.com/merun-labs/sbom-license-gate-c17",
       "relation": "isSupplementedBy",
       "resource_type": "software"
+    },
+    {
+      "identifier": "https://doi.org/10.5281/zenodo.25802183",
+      "relation": "isVersionOf",
+      "resource_type": "publication-preprint"
     }
   ]
 }
